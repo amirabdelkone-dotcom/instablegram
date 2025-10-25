@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Erreur</title>
+    <style>
+        body {
+            background-color: #f8d7da;
+            color: #721c24;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding-top: 100px;
+        }
+        .error-box {
+            background-color: #f5c6cb;
+            border: 1px solid #f1b0b7;
+            border-radius: 8px;
+            display: inline-block;
+            padding: 30px 50px;
+        }
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+            background-color: #721c24;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div class="error-box">
+        <h1>⚠️ Erreur</h1>
+        <p>{{ message }}</p>
+        <a href="{% url 'confirm' %}">Retour</a>
+    </div>
+</body>
+</html>

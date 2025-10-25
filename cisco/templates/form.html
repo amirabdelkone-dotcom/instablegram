@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Formulaire d'informations personnelles</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f7f8; margin: 0; padding: 0; }
+    .container { width: 90%; max-width: 600px; margin: 50px auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    h1 { text-align: center; color: #003366; }
+    label { display: block; margin-top: 15px; font-weight: bold; }
+    input, select, textarea { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ccc; border-radius: 5px; font-size: 16px; box-sizing: border-box; }
+    textarea { resize: vertical; }
+    .inline-selects { display:flex; gap:10px; }
+    .inline-selects select { flex:1; }
+    button { display:block; width:100%; padding:12px; background:#003366; color:white; font-size:18px; border:none; border-radius:5px; margin-top:20px; cursor:pointer; }
+    button:hover { background:#0055aa; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Formulaire d'informations personnelles</h1>
+
+    <!-- IMPORTANT : action et method restent les mêmes -->
+    <form action="{% url 'confirm' %}" method="post" enctype="multipart/form-data" id="form-info">
+      {% csrf_token %}
+
+      <label for="nom">Nom :</label>
+      <input type="text" id="nom" name="nom" required>
+
+      <label for="prenom">Prénom :</label>
+      <input type="text" id="prenom" name="prenom" required>
+
+      <label for="date_naissance_selects">Date de naissance :</label>
+      <div class="inline-selects" id="date-selects">
+        <select id="annee" name="annee" required aria-label="Année"></select>
+        <select id="mois" name="mois" required aria-label="Mois"></select>
+        <select id="jour" name="jour" required aria-label="Jour"></select>
+      </div>
+
+      <!-- Champ caché qui sera envoyé comme date_naissance au format YYYY-MM-DD -->
+      <input type="hidden" id="date_naissance" name="date_naissance">
+
+      <label for="sexe">Sexe :</label>
+      <select id="sexe" name="sexe" required>
+        <option value="">-- Sélectionnez --</option>
+        <option value="homme">Homme</option>
+        <option value="femme">Femme</option>
+        <option value="autre">Autre</option>
+      </select>
+
+      <label for="email">Adresse email :</label>
+      <input type="email" id="email" name="email" required>
+
+      <label for="telephone">Numéro de téléphone :</label>
+      <input type="tel" id="telephone" name="telephone" placeholder="+225 0700000000" required>
+
+      <label for="adresse">Adresse :</label>
+      <textarea id="adresse" name="adresse" rows="3" placeholder="Entrez votre adresse complète..." required></textarea>
+
+      <label for="ville">Ville :</label>
+      <input type="text" id="ville" name="ville" required>
+
+      <label for="pays">Pays :</label>
+      <input type="text" id="pays" name="pays" required>
+
+      <label for="situation">Situation matrimoniale :</label>
+      <select id="situation" name="situation">
+        <option value="">-- Choisissez --</option>
+        <option value="celibataire">Célibataire</option>
+        <option value="marie">Marié(e)</option>
+        <option value="divorce">Divorcé(e)</option>
+        <option value="veuf">Veuf/Veuve</option>
+      </select>
+
+      <label for="nationalite">Nationalité :</label>
+      <input type="text" id="nationalite" name="nationalite" required>
+
+      <label for="photo">Photo de profil :</label>
+      <input type="file" id="photo" name="photo" accept="image/*">
+
+      <button type="submit">Envoyer</button>
+
+      {% if message %}
+        <p>{{ message }}</p>
+      {% endif %}
+    </form>
+  </div>
+
+  <script>
+    (function() {
+      const anneeSelect = document.getElementById('annee');
+      const moisSelect = document.getElementById('mois');
+      const jourSelect = document.getElementById('jour');
+      const hiddenDate = document.getElementById('date_naissance');
+    
+      const now = new Date();
+      const currentYear = now.getFullYear();
+      const startYear = 1900;
+    
+      // --- Remplir les années (du courant vers 1900)
+      for (let y = currentYear; y >= startYear; y--) {
+        const opt = document.createElement('option');
+        opt.value = y;
+        opt.textContent = y;
+        anneeSelect.appendChild(opt);
+      }
+    
+      // --- Remplir les mois
+      const months = [
+        {v:'01', name:'Janvier'}, {v:'02', name:'Février'}, {v:'03', name:'Mars'},
+        {v:'04', name:'Avril'}, {v:'05', name:'Mai'}, {v:'06', name:'Juin'},
+        {v:'07', name:'Juillet'}, {v:'08', name:'Août'}, {v:'09', name:'Septembre'},
+        {v:'10', name:'Octobre'}, {v:'11', name:'Novembre'}, {v:'12', name:'Décembre'},
+      ];
+      months.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.v;
+        opt.textContent = m.name;
+        moisSelect.appendChild(opt);
+      });
+    
+      // --- Fonction pour obtenir le nombre de jours d'un mois donné
+      function daysInMonth(year, monthIndex) {
+        if (!year) year = currentYear;
+        if (!monthIndex) monthIndex = 1;
+        return new Date(year, monthIndex, 0).getDate();
+      }
+    
+      // --- Mettre à jour les jours (même si année/mois pas encore choisis)
+      function updateDays() {
+        const y = parseInt(anneeSelect.value || currentYear, 10);
+        const m = parseInt(moisSelect.value || 1, 10);
+        const nbr = daysInMonth(y, m);
+    
+        const prevValue = jourSelect.value;
+        jourSelect.innerHTML = '<option value="">Jour</option>';
+    
+        for (let d = 1; d <= nbr; d++) {
+          const opt = document.createElement('option');
+          const val = d < 10 ? '0' + d : '' + d;
+          opt.value = val;
+          opt.textContent = d;
+          jourSelect.appendChild(opt);
+        }
+    
+        if (prevValue && parseInt(prevValue,10) <= nbr) {
+          jourSelect.value = prevValue;
+        }
+      }
+    
+      // Appeler une première fois pour remplir 1–31 au chargement
+      updateDays();
+    
+      // Réactualiser si on change année ou mois
+      anneeSelect.addEventListener('change', updateDays);
+      moisSelect.addEventListener('change', updateDays);
+    
+      // Avant soumission, construire la date complète
+      const form = document.getElementById('form-info');
+      form.addEventListener('submit', function() {
+        const y = anneeSelect.value;
+        const m = moisSelect.value;
+        const d = jourSelect.value;
+        hiddenDate.value = `${y}-${m}-${d}`;
+      });
+    })();
+    </script>
+    

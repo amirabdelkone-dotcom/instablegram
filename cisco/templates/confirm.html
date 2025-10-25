@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Confirmation d'inscription</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f4f8;
+    }
+    .container {
+      background: white;
+      width: 600px;
+      margin: 80px auto;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    h2 { color: #003366; }
+    a {
+      display: inline-block;
+      margin-top: 20px;
+      text-decoration: none;
+      background: #003366;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 5px;
+    }
+    a:hover {
+      background: #0055aa;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>✅ Inscription réussie !</h2>
+    <p>Merci {{ prenom }} {{ nom }} pour votre inscription.</p>
+    <p>Vous pouvez maintenant télécharger votre reçu :</p>
+    <a href="{% url 'telecharger_recu' inscription_id %}">Télécharger mon reçu PDF</a>
+  </div>
+</body>
+</html>
+
